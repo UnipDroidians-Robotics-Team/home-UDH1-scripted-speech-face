@@ -30,7 +30,7 @@ import pyttsx3
 
 
 def responder_com_base_no_contexto(pergunta: str):
-    return "System ready."
+    return "Sistema pronto"
 
 
 # =================================================================================
@@ -213,7 +213,7 @@ class ASRThread(threading.Thread):
 
                     audio = r.listen(source, timeout=None, phrase_time_limit=5)
 
-                    text = r.recognize_google(audio, language="en-US")
+                    text = r.recognize_google(audio, language="pt-BR")
 
                     if text:
 
@@ -243,7 +243,7 @@ def main():
 
     screen = pygame.display.set_mode((800, 600), pygame.RESIZABLE)
 
-    pygame.display.set_caption("UNIDroid Interface - Escuta Contínua")
+    pygame.display.set_caption("UNIP Droidians - Escuta Contínua")
 
     clock = pygame.time.Clock()
 
