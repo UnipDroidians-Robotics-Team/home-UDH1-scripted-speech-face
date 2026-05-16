@@ -28,9 +28,30 @@ import speech_recognition as sr
 
 import pyttsx3
 
+# =================================================================================
+
+# ===== PARTE 1: FRASES SCRIPTADAS ================================================
+
+# =================================================================================
+
+RESPOSTAS_PRE_DEFINIDAS = {
+    "olá": "Olá! Eu sou o UDH-1, robô da equipe UNIP Droidians.",
+    "qual é o seu nome": "Meu nome é UDH-1.",
+    "quem criou você": "Eu fui criado pela equipe UNIP Droidians.",
+    "o que você faz": "Eu sou um robô de serviço desenvolvido para auxiliar em tarefas domésticas.",
+    "qual é a sua equipe": "Minha equipe é a UNIP Droidians, da Universidade Paulista.",
+    "se apresente": "E aí, galerinha! Eu sou o UD-H1, o primeiro protótipo de robô de serviços desenvolvido pela UNIP! Já representei a universidade na RoboCup, na categoria Home... e sobrevivi a humanos derrubando objetos no chão o tempo todo... hahaha"
+}
+
 
 def responder_com_base_no_contexto(pergunta: str):
-    return "System ready."
+    pergunta = pergunta.lower().strip()
+
+    for frase_chave, resposta in RESPOSTAS_PRE_DEFINIDAS.items():
+        if frase_chave in pergunta:
+            return resposta
+
+    return "Desculpe, ainda não sei responder isso."
 
 
 # =================================================================================
@@ -145,33 +166,47 @@ EXPRESSIONS = {
 
 
 class TTSEngine:
-
     def __init__(self):
-
-        self.engine = pyttsx3.init()
-
         self.is_speaking = False
-
+        self.lock = threading.Lock()
 
     def say(self, text):
+        if not text:
+            return
 
-        if not self.is_speaking and text:
+        threading.Thread(target=self._speak, args=(text,), daemon=True).start()
 
-            self.is_speaking = True
+    def _speak(self, text):
+        with self.lock:
+            try:
+                self.is_speaking = True
+                print(f"[TTS] Falando: {text}")
 
-            def run():
+                engine = pyttsx3.init()
 
-                try:
+                voices = engine.getProperty("voices")
+                engine.setProperty("voice", voices[2].id)
+                engine.setProperty("rate", 160)
+                engine.setProperty("volume", 1.0)
 
-                    self.engine.say(text)
+                print("\nVOZES DISPONÍVEIS:")
+                for i, voice in enumerate(voices):
+                    print(f"{i}: {voice.name}")
+                    print(f"   ID: {voice.id}")
+                    print()
 
-                    self.engine.runAndWait()
+                engine.say(text)
+                engine.runAndWait()
+                engine.stop()
 
-                finally:
+                print("[TTS] Fala finalizada")
 
-                    self.is_speaking = False
+            except Exception as e:
+                print(f"[Erro TTS] {e}")
 
-            threading.Thread(target=run, daemon=True).start()
+            finally:
+                self.is_speaking = False
+
 
 
 class ASRThread(threading.Thread):
@@ -213,7 +248,7 @@ class ASRThread(threading.Thread):
 
                     audio = r.listen(source, timeout=None, phrase_time_limit=5)
 
-                    text = r.recognize_google(audio, language="en-US")
+                    text = r.recognize_google(audio, language="pt-BR")
 
                     if text:
 
@@ -243,7 +278,7 @@ def main():
 
     screen = pygame.display.set_mode((800, 600), pygame.RESIZABLE)
 
-    pygame.display.set_caption("UNIDroid Interface - Escuta Contínua")
+    pygame.display.set_caption("UNIP Droidians - Escuta Contínua")
 
     clock = pygame.time.Clock()
 
