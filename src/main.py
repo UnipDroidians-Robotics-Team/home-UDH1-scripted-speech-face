@@ -36,7 +36,7 @@ import pyttsx3
 
 RESPOSTAS_PRE_DEFINIDAS = {
     "olá": "Olá! Eu sou o UDH-1, robô da equipe UNIP Droidians.",
-    "qual é o seu nome": "Meu nome é UDH-11.",
+    "qual é o seu nome": "Meu nome é UDH-1.",
     "quem criou você": "Eu fui criado pela equipe UNIP Droidians.",
     "o que você faz": "Eu sou um robô de serviço desenvolvido para auxiliar em tarefas domésticas.",
     "qual é a sua equipe": "Minha equipe é a UNIP Droidians, da Universidade Paulista.",
