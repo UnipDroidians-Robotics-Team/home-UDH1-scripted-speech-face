@@ -28,9 +28,29 @@ import speech_recognition as sr
 
 import pyttsx3
 
+# =================================================================================
+
+# ===== PARTE 1: FRASES SCRIPTADAS ================================================
+
+# =================================================================================
+
+RESPOSTAS_PRE_DEFINIDAS = {
+    "olá": "Olá! Eu sou o UDH-11, robô da equipe UNIP Droidians.",
+    "qual é o seu nome": "Meu nome é UDH-11.",
+    "quem criou você": "Eu fui criado pela equipe UNIP Droidians.",
+    "o que você faz": "Eu sou um robô de serviço desenvolvido para auxiliar em tarefas domésticas.",
+    "qual é a sua equipe": "Minha equipe é a UNIP Droidians, da Universidade Paulista.",
+}
+
 
 def responder_com_base_no_contexto(pergunta: str):
-    return "Sistema pronto"
+    pergunta = pergunta.lower().strip()
+
+    for frase_chave, resposta in RESPOSTAS_PRE_DEFINIDAS.items():
+        if frase_chave in pergunta:
+            return resposta
+
+    return "Desculpe, ainda não sei responder isso."
 
 
 # =================================================================================
