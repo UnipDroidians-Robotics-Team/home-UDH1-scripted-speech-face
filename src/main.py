@@ -35,11 +35,12 @@ import pyttsx3
 # =================================================================================
 
 RESPOSTAS_PRE_DEFINIDAS = {
-    "olá": "Olá! Eu sou o UDH-11, robô da equipe UNIP Droidians.",
+    "olá": "Olá! Eu sou o UDH-1, robô da equipe UNIP Droidians.",
     "qual é o seu nome": "Meu nome é UDH-11.",
     "quem criou você": "Eu fui criado pela equipe UNIP Droidians.",
     "o que você faz": "Eu sou um robô de serviço desenvolvido para auxiliar em tarefas domésticas.",
     "qual é a sua equipe": "Minha equipe é a UNIP Droidians, da Universidade Paulista.",
+    "se apresente": "E aí, galerinha! Eu sou o UD-H1, o primeiro protótipo de robô de serviços desenvolvido pela UNIP! Já representei a universidade na RoboCup, na categoria Home... e sobrevivi a humanos derrubando objetos no chão o tempo todo... hahaha"
 }
 
 
@@ -165,33 +166,34 @@ EXPRESSIONS = {
 
 
 class TTSEngine:
-
     def __init__(self):
-
-        self.engine = pyttsx3.init()
-
         self.is_speaking = False
-
+        self.lock = threading.Lock()
 
     def say(self, text):
+        if not text:
+            return
 
-        if not self.is_speaking and text:
+        threading.Thread(target=self._speak, args=(text,), daemon=True).start()
 
-            self.is_speaking = True
+    def _speak(self, text):
+        with self.lock:
+            try:
+                self.is_speaking = True
+                print(f"[TTS] Falando: {text}")
 
-            def run():
+                engine = pyttsx3.init()
+                engine.say(text)
+                engine.runAndWait()
+                engine.stop()
 
-                try:
+                print("[TTS] Fala finalizada")
 
-                    self.engine.say(text)
+            except Exception as e:
+                print(f"[Erro TTS] {e}")
 
-                    self.engine.runAndWait()
-
-                finally:
-
-                    self.is_speaking = False
-
-            threading.Thread(target=run, daemon=True).start()
+            finally:
+                self.is_speaking = False
 
 
 class ASRThread(threading.Thread):
