@@ -7,7 +7,6 @@
 UNIP Face Integrado — Rosto Reativo com QA Offline e Escuta Contínua
 
 
-
 - Contexto: Baseado no TDP da equipe UNIDroid@Home (RoboCup Brazil).
 
 - ASR: Escuta contínua (sem wake-word).
@@ -15,7 +14,6 @@ UNIP Face Integrado — Rosto Reativo com QA Offline e Escuta Contínua
 - QA: Transformers offline.
 
 """
-
 
 
 import os
@@ -37,7 +35,6 @@ import speech_recognition as sr
 import pyttsx3
 
 
-
 # --- Dependências para o QA Offline ---
 
 try:
@@ -53,13 +50,11 @@ except ImportError:
     TRANSFORMERS_OK = False
 
 
-
 # =================================================================================
 
 # ===== PARTE 1: CONFIGURAÇÃO DO MODELO E CONTEXTO (TDP UNIDROIDS) ================
 
 # =================================================================================
-
 
 
 qa_pipeline = None
@@ -72,7 +67,6 @@ if TRANSFORMERS_OK:
 
     PASTA_MODELO = "deepset/roberta-base-squad2"
 
-   
 
     print("[SETUP QA] Carregando modelo de IA...")
 
@@ -93,11 +87,9 @@ if TRANSFORMERS_OK:
         qa_pipeline = None
 
 
-
 # --- Contextos Baseados no TDP (Em Inglês para funcionar com ASR en-US) ---
 
 # Informações extraídas do documento 'Robocup_Brazil_UNIDRoiD.docx'
-
 
 
 context_team = """
@@ -109,7 +101,6 @@ This is the team's first year in the RoboCup At Home competition.
 The members are Ramon, William and Igor.
 
 """
-
 
 
 context_robot_specs = """
@@ -129,15 +120,12 @@ The software architecture is based on ROS 2 Humble and Python.
 """
 
 
-
 context_identity = "My name is UDH-11. I am a service robot built to help with household chores. The members are Ramon, William and Igor."
-
 
 
 # Concatena tudo para o modelo buscar a resposta
 
 contextos_gerais = [context_team, context_robot_specs, context_identity]
-
 
 
 def responder_com_base_no_contexto(pergunta: str):
@@ -147,12 +135,10 @@ def responder_com_base_no_contexto(pergunta: str):
         return "My AI brain is currently offline."
 
 
-
     print(f"\n[QA] Processando pergunta: '{pergunta}'")
 
     contexto_completo = " ".join(contextos_gerais)
 
-   
 
     # O modelo busca a resposta no texto do TDP
 
@@ -162,11 +148,9 @@ def responder_com_base_no_contexto(pergunta: str):
 
     confianca = resultado['score']
 
-   
 
     print(f"[QA] Resposta: '{resposta}' (Score: {confianca:.2f})")
 
-   
 
     if confianca > 0.15: # Filtro de confiança leve
 
@@ -177,13 +161,11 @@ def responder_com_base_no_contexto(pergunta: str):
         return "I am not sure based on my current data."
 
 
-
 # =================================================================================
 
 # ===== PARTE 2: VISUAL (ROSTO) ===================================================
 
 # =================================================================================
-
 
 
 BG = (30, 39, 52)
@@ -201,7 +183,6 @@ VCX, VCY = VW / 2, VH / 2
 FACE_SCALE = 1.3
 
 
-
 def to_screen(surface, x, y):
 
     W, H = surface.get_size()
@@ -211,7 +192,6 @@ def to_screen(surface, x, y):
     return (W/2 + (x - VCX)*s), (H/2 + (y - VCY)*s), s
 
 
-
 def aa_filled_circle(surf, x, y, r, color):
 
     if r < 1: r = 1
@@ -219,7 +199,6 @@ def aa_filled_circle(surf, x, y, r, color):
     gfxdraw.filled_circle(surf, int(x), int(y), int(r), color)
 
     gfxdraw.aacircle(surf, int(x), int(y), int(r), color)
-
 
 
 def stroke_quad_bezier(surf, p0, p1, p2, width, color, steps=20):
@@ -241,7 +220,6 @@ def stroke_quad_bezier(surf, p0, p1, p2, width, color, steps=20):
         pygame.draw.lines(surf, color, False, points, int(width))
 
 
-
 # --- Expressões ---
 
 def eyes_std(s, sc):
@@ -251,13 +229,11 @@ def eyes_std(s, sc):
     aa_filled_circle(s, *to_screen(s, 560, 250)[:2], 60*sc, CYAN)
 
 
-
 def mouth_smile(s, sc):
 
     p0, p1, p2 = to_screen(s, 310, 400)[:2], to_screen(s, 400, 470)[:2], to_screen(s, 490, 400)[:2]
 
     stroke_quad_bezier(s, p0, p1, p2, 30*sc, CYAN)
-
 
 
 def mouth_talking(s, sc):
@@ -269,7 +245,6 @@ def mouth_talking(s, sc):
     pygame.draw.ellipse(s, CYAN, rect)
 
 
-
 def mouth_think(s, sc): # Boca reta para quando estiver pensando
 
     x1, y1 = to_screen(s, 330, 420)[:2]
@@ -277,7 +252,6 @@ def mouth_think(s, sc): # Boca reta para quando estiver pensando
     x2, y2 = to_screen(s, 470, 420)[:2]
 
     pygame.draw.line(s, CYAN, (x1, y1), (x2, y2), int(20*sc))
-
 
 
 EXPRESSIONS = {
@@ -291,13 +265,11 @@ EXPRESSIONS = {
 }
 
 
-
 # =================================================================================
 
 # ===== PARTE 3: AUDIO E THREADS ==================================================
 
 # =================================================================================
-
 
 
 class TTSEngine:
@@ -307,7 +279,6 @@ class TTSEngine:
         self.engine = pyttsx3.init()
 
         self.is_speaking = False
-
 
 
     def say(self, text):
@@ -331,7 +302,6 @@ class TTSEngine:
             threading.Thread(target=run, daemon=True).start()
 
 
-
 class ASRThread(threading.Thread):
 
     def __init__(self, out_queue):
@@ -341,7 +311,6 @@ class ASRThread(threading.Thread):
         self.out_q = out_queue
 
         self.running = True
-
 
 
     def run(self):
@@ -354,7 +323,6 @@ class ASRThread(threading.Thread):
 
         r.dynamic_energy_threshold = True
 
-       
 
         with sr.Microphone() as source:
 
@@ -364,7 +332,6 @@ class ASRThread(threading.Thread):
 
             print(">> Escuta contínua ATIVADA. Pode falar.")
 
-           
 
             while self.running:
 
@@ -391,13 +358,11 @@ class ASRThread(threading.Thread):
                     time.sleep(0.5)
 
 
-
 # =================================================================================
 
 # ===== MAIN LOOP =================================================================
 
 # =================================================================================
-
 
 
 def main():
@@ -413,7 +378,6 @@ def main():
     font = pygame.font.SysFont("Arial", 20)
 
 
-
     tts = TTSEngine()
 
     asr_queue = queue.Queue()
@@ -423,13 +387,11 @@ def main():
     asr.start()
 
 
-
     # Estado inicial
 
     current_mood = "default"
 
     status_msg = "Ouvindo..."
-
 
 
     running = True
@@ -445,7 +407,6 @@ def main():
                 running = False
 
 
-
         # 2. Lógica de Voz (SEM WAKE WORD)
 
         # Se algo chegar na fila, processamos imediatamente como pergunta
@@ -458,7 +419,6 @@ def main():
 
                 print(f"User: {user_text}")
 
-               
 
                 # Muda rosto para "pensando"
 
@@ -466,7 +426,6 @@ def main():
 
                 status_msg = f"Processando: {user_text}"
 
-               
 
                 # Força atualização da tela imediata para feedback visual
 
@@ -479,12 +438,10 @@ def main():
                 pygame.display.flip()
 
 
-
                 # Processa resposta (Bloqueia levemente a thread principal, ideal seria outra thread)
 
                 resposta = responder_com_base_no_contexto(user_text)
 
-               
 
                 # Responde
 
@@ -493,11 +450,9 @@ def main():
                 status_msg = f"R: {resposta}"
 
 
-
         except Exception:
 
             pass
-
 
 
         # 3. Atualização do Estado Visual
@@ -511,19 +466,16 @@ def main():
             current_mood = "default"
 
 
-
         # 4. Renderização
 
         screen.fill(BG)
 
         _, _, scale = to_screen(screen, 0, 0)
 
-       
 
         if current_mood in EXPRESSIONS:
 
             EXPRESSIONS[current_mood](screen, scale)
-
 
 
         # Info na tela
@@ -532,18 +484,15 @@ def main():
 
         screen.blit(text_surf, (10, 10))
 
-       
 
         pygame.display.flip()
 
         clock.tick(30)
 
 
-
     pygame.quit()
 
     sys.exit()
-
 
 
 if __name__ == "__main__":
