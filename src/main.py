@@ -183,6 +183,18 @@ class TTSEngine:
                 print(f"[TTS] Falando: {text}")
 
                 engine = pyttsx3.init()
+
+                voices = engine.getProperty("voices")
+                engine.setProperty("voice", voices[2].id)
+                engine.setProperty("rate", 160)
+                engine.setProperty("volume", 1.0)
+
+                print("\nVOZES DISPONÍVEIS:")
+                for i, voice in enumerate(voices):
+                    print(f"{i}: {voice.name}")
+                    print(f"   ID: {voice.id}")
+                    print()
+
                 engine.say(text)
                 engine.runAndWait()
                 engine.stop()
@@ -194,6 +206,7 @@ class TTSEngine:
 
             finally:
                 self.is_speaking = False
+
 
 
 class ASRThread(threading.Thread):
