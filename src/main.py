@@ -6,17 +6,11 @@
 
 UNIP Face Integrado — Rosto Reativo com QA Offline e Escuta Contínua
 
-
 - Contexto: Baseado no TDP da equipe UNIDroid@Home (RoboCup Brazil).
 
 - ASR: Escuta contínua (sem wake-word).
 
-- QA: Transformers offline.
-
 """
-
-
-import os
 
 import sys
 
@@ -35,130 +29,8 @@ import speech_recognition as sr
 import pyttsx3
 
 
-# --- Dependências para o QA Offline ---
-
-try:
-
-    from transformers import pipeline, AutoTokenizer, AutoModelForQuestionAnswering
-
-    TRANSFORMERS_OK = True
-
-except ImportError:
-
-    print("[AVISO] Biblioteca 'transformers' não encontrada. QA desativado.")
-
-    TRANSFORMERS_OK = False
-
-
-# =================================================================================
-
-# ===== PARTE 1: CONFIGURAÇÃO DO MODELO E CONTEXTO (TDP UNIDROIDS) ================
-
-# =================================================================================
-
-
-qa_pipeline = None
-
-if TRANSFORMERS_OK:
-
-    # Certifique-se de que esta pasta existe ou aponte para um modelo do HuggingFace
-
-    # Exemplo: "deepset/roberta-base-squad2" se tiver internet, ou caminho local.
-
-    PASTA_MODELO = "deepset/roberta-base-squad2"
-
-
-    print("[SETUP QA] Carregando modelo de IA...")
-
-    try:
-
-        tokenizer = AutoTokenizer.from_pretrained(PASTA_MODELO)
-
-        model = AutoModelForQuestionAnswering.from_pretrained(PASTA_MODELO)
-
-        qa_pipeline = pipeline("question-answering", model=model, tokenizer=tokenizer)
-
-        print(" -> Modelo QA carregado!")
-
-    except Exception as e:
-
-        print(f"[ERRO QA] Falha ao carregar modelo: {e}")
-
-        qa_pipeline = None
-
-
-# --- Contextos Baseados no TDP (Em Inglês para funcionar com ASR en-US) ---
-
-# Informações extraídas do documento 'Robocup_Brazil_UNIDRoiD.docx'
-
-
-context_team = """
-
-The team name is UNIDroids, from Universidade Paulista (UNIP) in Sao Jose dos Campos, Brazil.
-
-This is the team's first year in the RoboCup At Home competition.
-
-The members are Ramon, William and Igor.
-
-"""
-
-
-context_robot_specs = """
-
-The robot is a service robot designed for domestic tasks.
-
-It uses a differential drive system based on hoverboard brushless motors (36V).
-
-For perception, it uses an RPLIDAR C1 for SLAM and a RealSense D457 camera for object recognition.
-
-The main processing unit is a Dell Notebook combined with an NVIDIA Jetson Xavier.
-
-It has two 6-DOF robotic arms for manipulation.
-
-The software architecture is based on ROS 2 Humble and Python.
-
-"""
-
-
-context_identity = "My name is UDH-11. I am a service robot built to help with household chores. The members are Ramon, William and Igor."
-
-
-# Concatena tudo para o modelo buscar a resposta
-
-contextos_gerais = [context_team, context_robot_specs, context_identity]
-
-
 def responder_com_base_no_contexto(pergunta: str):
-
-    if not qa_pipeline:
-
-        return "My AI brain is currently offline."
-
-
-    print(f"\n[QA] Processando pergunta: '{pergunta}'")
-
-    contexto_completo = " ".join(contextos_gerais)
-
-
-    # O modelo busca a resposta no texto do TDP
-
-    resultado = qa_pipeline(question=pergunta, context=contexto_completo)
-
-    resposta = resultado['answer']
-
-    confianca = resultado['score']
-
-
-    print(f"[QA] Resposta: '{resposta}' (Score: {confianca:.2f})")
-
-
-    if confianca > 0.15: # Filtro de confiança leve
-
-        return resposta
-
-    else:
-
-        return "I am not sure based on my current data."
+    return "System ready."
 
 
 # =================================================================================
